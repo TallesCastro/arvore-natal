@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>🎄 Happy Christmas 🎄</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&display=swap" rel="stylesheet">
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: black;
+  font-family: 'Mountains of Christmas', cursive;
+}
+
+canvas {
+  display: block;
+}
+
+#title {
+  position: absolute;
+  top: 10px;
+  width: 100%;
+  text-align: center;
+  font-size: clamp(3rem, 12vw, 5rem);
+  color: #fff;
+  text-shadow:
+    0 0 10px red,
+    0 0 20px red,
+    0 0 40px red,
+    0 0 80px red;
+  z-index: 2;
+}
+</style>
+</head>
+
+<body>
+
+<h1 id="title">Happy Christmas</h1>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+<script>
+// ======================
+// THREE.JS SETUP
+// ======================
+const scene = new THREE.Scene();
+
+const camera = new THREE.PerspectiveCamera(
+  75,
+  window.innerWidth / window.innerHeight,
+  0.1,
+  100
+);
+camera.position.set(0, 1, 11);
+
+const renderer = new THREE.WebGLRenderer({
+  antialias: true,
+  powerPreference: "high-performance"
+});
+renderer.setSize(window.innerWidth, window.innerHeight);
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+document.body.appendChild(renderer.domElement);
+
+// ======================
+// GROUP
+// ======================
+const tree = new THREE.Group();
+scene.add(tree);
+
+// ======================
+// TREE CONES
+// ======================
+const levels = [
+  { r: 3.2, h: 3.5, y: -1.5 },
+  { r: 2.5, h: 3.5, y: 0.5 },
+  { r: 1.6, h: 3.5, y: 2.5 },
+  { r: 0.6, h: 2.8, y: 4.8 }
+];
+
+levels.forEach(l => {
+  const geo = new THREE.ConeGeometry(l.r, l.h, 64);
+  const mat = new THREE.MeshPhongMaterial({ color: 0x022f08 });
+  const cone = new THREE.Mesh(geo, mat);
+  cone.position.y = l.y;
+  tree.add(cone);
+});
+
+// ======================
+// LIGHT ORNAMENTS
+// ======================
+const ornamentGeometry = new THREE.SphereGeometry(0.18, 16, 16);
+
+const ornamentMaterials = [
+  new THREE.MeshPhongMaterial({
+    color: 0xff0000,
+    emissive: 0xff0000,
+    emissiveIntensity: 1,
+    blending: THREE.AdditiveBlending
+  }),
+  new THREE.MeshPhongMaterial({
+    color: 0x00ffff,
+    emissive: 0x00ffff,
+    emissiveIntensity: 1,
+    blending: THREE.AdditiveBlending
+  }),
+  new THREE.MeshPhongMaterial({
+    color: 0xff69b4,
+    emissive: 0xff69b4,
+    emissiveIntensity: 1,
+    blending: THREE.AdditiveBlending
+  }),
+  new THREE.MeshPhongMaterial({
+    color: 0xffffff,
+    emissive: 0xffffff,
+    emissiveIntensity: 1,
+    blending: THREE.AdditiveBlending
+  })
+];
+
+function createOrnaments() {
+  for (let y = 3.5; y > -3; y -= 0.6) {
+    const r = 1 + (3.5 - y) * 0.6;
+    const count = Math.floor(r * 6);
+
+    for (let i = 0; i < count; i++) {
+      const mat = ornamentMaterials[Math.floor(Math.random() * ornamentMaterials.length)];
+      const ball = new THREE.Mesh(ornamentGeometry, mat);
+
+      const a = (i / count) * Math.PI * 2;
+      ball.position.set(
+        Math.cos(a) * r,
+        y,
+        Math.sin(a) * r
+      );
+
+      tree.add(ball);
+    }
+  }
+}
+createOrnaments();
+
+// ======================
+// STAR
+// ======================
+const starGeo = new THREE.OctahedronGeometry(0.4);
+const starMat = new THREE.MeshPhongMaterial({
+  color: 0xffd700,
+  emissive: 0xffaa00,
+  emissiveIntensity: 1
+});
+const star = new THREE.Mesh(starGeo, starMat);
+star.position.y = 6.6;
+tree.add(star);
+
+const starLight = new THREE.PointLight(0xffd700, 2, 10);
+star.add(starLight);
+
+// ======================
+// LIGHTS
+// ======================
+scene.add(new THREE.AmbientLight(0x404040, 0.3));
+
+const dirLight = new THREE.DirectionalLight(0xffffff, 0.6);
+dirLight.position.set(5, 10, 7);
+scene.add(dirLight);
+
+// ======================
+// ANIMATION
+// ======================
+function animate() {
+  requestAnimationFrame(animate);
+
+  // Rotação suave
+  tree.rotation.y += 0.004;
+
+  // Pulso das luzes (IGUAL AO ORIGINAL)
+  const time = Date.now() * 0.002;
+  const pulse = 0.6 + Math.sin(time) * 0.4;
+
+  ornamentMaterials.forEach(mat => {
+    mat.emissiveIntensity = pulse;
+  });
+
+  starMat.emissiveIntensity = 1 + Math.sin(time) * 0.5;
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// ======================
+// RESIZE
+// ======================
+window.addEventListener("resize", () => {
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+</script>
+
+</body>
+</html>
